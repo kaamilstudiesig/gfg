@@ -563,6 +563,35 @@ a {
   white-space: pre;
 }
 
+/* program output: one grey box holding the printed text and any figures, in run order */
+.output-stream {
+  margin: 0 0 10px;
+  padding: 20px;
+  background: var(--output-bg);
+  border-radius: 10px;
+}
+
+.output-stream pre {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.output-stream pre + pre,
+.output-stream pre + img,
+.output-stream img + pre,
+.output-stream img + img {
+  margin-top: 14px;
+}
+
+.output-stream img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+}
+
 .output-block .code-tools {
   top: 10px;
 }

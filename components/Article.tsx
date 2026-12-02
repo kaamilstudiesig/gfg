@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import CopyButton from "@/components/CopyButton";
 import Figure from "@/components/Figure";
-import { highlight, readProgram, sampleOutput } from "@/lib/code";
+import { highlight, outputParts, readProgram } from "@/lib/code";
 import { allPrograms, type Block, type ProgramWithGroup } from "@/lib/programs";
 
 const UPDATED = "02 Dec, 2026";
@@ -101,7 +101,7 @@ const anchor = (s: string) =>
 export default async function Article({ p }: { p: ProgramWithGroup }) {
   const code = readProgram(p.file);
   const html = await highlight(code);
-  const output = sampleOutput(p.slug);
+  const output = outputParts(p.slug);
   const intro = p.intro ?? p.group.intro;
   const figure = p.figure ?? p.group.figure;
   const toc = [p.approachTitle, ...p.approach.map((s) => s.h).filter((h) => h !== "Approach")];
@@ -177,8 +177,15 @@ export default async function Article({ p }: { p: ProgramWithGroup }) {
           )}
 
           <h3 id="output">Output</h3>
-          <div className="output-block">
-            <pre>{output}</pre>
+          <div className="output-block output-stream">
+            {output.map((part, i) =>
+              "src" in part ? (
+                // eslint-disable-next-line @next/next/no-img-element -- static export, plain figure from the program run
+                <img key={i} src={part.src} width={part.width} height={part.height} alt={`Figure ${i} drawn by the program`} loading="lazy" />
+              ) : (
+                <pre key={i}>{part.text}</pre>
+              ),
+            )}
           </div>
 
           <p>

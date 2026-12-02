@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export type FigureSpec =
   | { kind: "puzzle"; title: string; boards: number[][]; labels: string[] }
-  | { kind: "ttt"; title: string; board: string[]; win: number[] }
+  | { kind: "ttt"; title: string; board: string[]; win?: number[]; best?: number }
   | { kind: "tree"; title: string; order: string[]; goal: string; limit?: number; levels?: boolean }
   | { kind: "weighted"; title: string; path: string[] }
   | { kind: "vacuum"; title: string; grid: number[][]; start: [number, number] }
@@ -106,14 +106,19 @@ function Puzzle({ title, boards, labels }: { title: string; boards: number[][]; 
 
 /* ---------- tic-tac-toe ---------- */
 
-function TicTacToe({ title, board, win }: { title: string; board: string[]; win: number[] }) {
+function TicTacToe({ title, board, win, best }: { title: string; board: string[]; win?: number[]; best?: number }) {
   const cell = 90;
   const x0 = 165;
   const y0 = 100;
   const c = (k: number) => [x0 + (k % 3) * cell + cell / 2, y0 + Math.floor(k / 3) * cell + cell / 2];
-  const [a, b] = [c(win[0]), c(win[win.length - 1])];
   return (
     <Frame w={600} h={y0 + cell * 3 + 40} title={title}>
+      {best !== undefined && (
+        <g>
+          <rect x={x0 + (best % 3) * cell + 6} y={y0 + Math.floor(best / 3) * cell + 6} width={cell - 12} height={cell - 12} rx={8} fill="#e3f3ea" stroke={GREEN} strokeWidth={3} strokeDasharray="7 5" />
+          <text x={c(best)[0]} y={c(best)[1] + 7} textAnchor="middle" fontSize={20} fontWeight={700} fill={GREEN}>best</text>
+        </g>
+      )}
       {[1, 2].map((i) => (
         <g key={i} stroke={INK} strokeWidth={4} strokeLinecap="round">
           <line x1={x0 + i * cell} y1={y0 + 8} x2={x0 + i * cell} y2={y0 + cell * 3 - 8} />
@@ -132,7 +137,9 @@ function TicTacToe({ title, board, win }: { title: string; board: string[]; win:
           );
         return null;
       })}
-      <line x1={a[0] - 34} y1={a[1]} x2={b[0] + 34} y2={b[1]} stroke={RED} strokeWidth={5} strokeLinecap="round" opacity={0.85} />
+      {win && win.length > 1 && (
+        <line x1={c(win[0])[0] - 34} y1={c(win[0])[1]} x2={c(win[win.length - 1])[0] + 34} y2={c(win[win.length - 1])[1]} stroke={RED} strokeWidth={5} strokeLinecap="round" opacity={0.85} />
+      )}
     </Frame>
   );
 }

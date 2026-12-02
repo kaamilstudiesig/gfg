@@ -115,6 +115,137 @@ export const groups: Group[] = [
         space: "O(1)",
         ref: "python/python-implementation-automatic-tic-tac-toe-game-using-random-number",
       },
+      {
+        slug: "tic-tac-toe-ai",
+        file: "tic_tac_toe_ai.py",
+        title: "Tic-Tac-Toe AI using Minimax in Python",
+        nav: "Tic-Tac-Toe (vs AI, Minimax)",
+        input: "1\n9\n3\n8",
+        inputNote: "Each line is one move by you (X), as a cell number from 1 to 9, read left to right and top to bottom. The AI (O) answers after each move.",
+        intro: [
+          "In this version you play **X** against the computer, which plays **O**. The computer never picks a move at random: before every move it uses the **Minimax** algorithm to look at every possible way the rest of the game can go, and picks the move with the best guaranteed result.",
+        ],
+        figure: {
+          kind: "ttt",
+          title: "Tic-Tac-Toe AI",
+          board: ["X", "O", "X", "O", "O", "O", "", "X", "X"],
+          win: [3, 4, 5],
+        },
+        approachTitle: "Playing against the Computer using Minimax",
+        approach: [
+          {
+            h: "Approach",
+            blocks: [
+              "The board is a list of 9 cells, numbered 1 to 9 for the player. `is_winner` checks the 8 possible lines (3 rows, 3 columns, 2 diagonals).",
+              {
+                ol: [
+                  "The player enters a cell number. Out-of-range or filled cells are rejected and asked again.",
+                  "After the player's move, check for a win or a full board.",
+                  "For the AI's move, `best_move` tries O in every empty cell and scores it with `minimax`.",
+                  "`minimax` keeps playing both sides recursively: O (maximiser) wants +1, X (minimiser) wants −1, and a full board with no line scores 0.",
+                  "The AI plays the cell with the highest score, then the game checks for a win or tie again.",
+                ],
+              },
+              { note: "Because the AI searches the complete game tree, it can never lose. The best a player can do against it is a tie." },
+            ],
+          },
+        ],
+        time: "O(b^d) per AI move, where b is the number of empty cells and d the moves left (at most 9! positions).",
+        space: "O(d) for the recursion, at most 9 levels deep.",
+        ref: "dsa/finding-optimal-move-in-tic-tac-toe-using-minimax-algorithm-in-game-theory",
+      },
+      {
+        slug: "tic-tac-toe-best-move",
+        file: "tic_tac_toe_best_move.py",
+        title: "Finding the Optimal Move in Tic-Tac-Toe using Minimax",
+        nav: "Tic-Tac-Toe (best move)",
+        input: "x o x\no o x\n_ _ _",
+        inputNote: "Enter the board one row per line, cells separated by spaces: `x`, `o`, or `_` for an empty cell. The program prints the best move for x as [row, column], counting from 0.",
+        intro: [
+          "Given any Tic-Tac-Toe position, this program finds the **best move** for player **x**. It scores each possible move with the **Minimax** algorithm and returns the cell of the highest-scoring one.",
+        ],
+        figure: {
+          kind: "ttt",
+          title: "Best Move for x",
+          board: ["X", "O", "X", "O", "O", "X", "", "", ""],
+          best: 8,
+        },
+        approachTitle: "Finding the Best Move with Minimax",
+        approach: [
+          {
+            h: "Evaluation Function",
+            blocks: [
+              "`evaluate` scores a board from x's point of view: **+10** if x has three in a line, **−10** if o has, and **0** otherwise.",
+            ],
+          },
+          {
+            h: "Approach",
+            blocks: [
+              {
+                ol: [
+                  "For every empty cell, place x there and call `minimax` with o to move next.",
+                  "`minimax` returns the score of the board if someone has won, or 0 if the board is full.",
+                  "Otherwise it tries every empty cell for the side to move: the maximiser (x) keeps the highest score, the minimiser (o) keeps the lowest.",
+                  "A win is scored `10 − depth` and a loss `−10 + depth`, so x prefers the **quickest win** and the **slowest loss**.",
+                  "The cell with the highest score is returned as `[row, col]`.",
+                ],
+              },
+              "In the sample board, x wins at once by playing the bottom-right cell [2, 2], completing the right column.",
+            ],
+          },
+        ],
+        time: "O(b^d), where b is the number of empty cells and d the depth of the game tree (at most 9).",
+        space: "O(d) for the recursion.",
+        ref: "dsa/finding-optimal-move-in-tic-tac-toe-using-minimax-algorithm-in-game-theory",
+      },
+      {
+        slug: "tic-tac-toe-pruning",
+        file: "tic_tac_toe_pruning.py",
+        title: "Tic-Tac-Toe Best Move using Alpha-Beta Pruning",
+        nav: "Tic-Tac-Toe (alpha-beta)",
+        input: "x o x\no o x\n_ _ _",
+        inputNote: "Enter the board one row per line, as 3 characters from `x`, `o` and `_` (spaces are optional). Rows with any other input are asked again.",
+        intro: [
+          "This program finds the same best move as plain Minimax, but faster. It adds **Alpha-Beta pruning**, which skips branches of the game tree that cannot change the final decision.",
+        ],
+        figure: {
+          kind: "ttt",
+          title: "Best Move with Alpha-Beta",
+          board: ["X", "O", "X", "O", "O", "X", "", "", ""],
+          best: 8,
+        },
+        approachTitle: "Minimax with Alpha-Beta Pruning",
+        approach: [
+          {
+            h: "Alpha and Beta",
+            blocks: [
+              {
+                ul: [
+                  "**α (alpha)** is the best score the maximiser (x) is already sure of. It starts at −1000.",
+                  "**β (beta)** is the best score the minimiser (o) is already sure of. It starts at +1000.",
+                ],
+              },
+            ],
+          },
+          {
+            h: "Approach",
+            blocks: [
+              {
+                ol: [
+                  "`findBestMove` places x in each empty cell and calls `minimax(board, 0, False, -1000, 1000)`.",
+                  "At a max node, after each child update `alpha = max(alpha, best)`. At a min node, update `beta = min(beta, best)`.",
+                  "As soon as `beta <= alpha`, stop looking at the remaining children of that node. The opponent would never let the game reach them.",
+                  "Scores use the same `10 − depth` and `−10 + depth` rule as plain Minimax, so the chosen move is identical.",
+                ],
+              },
+              { note: "Pruning never changes the answer. It only reduces how many boards are evaluated." },
+            ],
+          },
+        ],
+        time: "O(b^(d/2)) with the best move ordering, O(b^d) in the worst case.",
+        space: "O(d) for the recursion.",
+        ref: "dsa/minimax-algorithm-in-game-theory-set-4-alpha-beta-pruning",
+      },
     ],
   },
   {
@@ -722,8 +853,8 @@ export const groups: Group[] = [
         file: "fol_cnf_resolution.py",
         title: "Convert FOL to CNF and Prove by Resolution",
         nav: "FOL to CNF and resolution",
-        input: "1\nforall x: (Animal(x) -> exists y: Loves(x, y))",
-        inputNote: "Type 2 instead of 1 for resolution, then the premises separated by ; and then the goal.",
+        input: "2\nforall x (Man(x) -> Mortal(x)); Man(Socrates)\nMortal(Socrates)",
+        inputNote: "2 picks resolution: then the premises separated by ; and then the goal. Type 1 instead to only convert one sentence to CNF, e.g. `forall x: (Animal(x) -> exists y: Loves(x, y))`.",
         intro: [
           "Resolution in first order logic needs every sentence in **Conjunctive Normal Form (CNF)**: a conjunction of clauses, where each clause is a disjunction of literals, with no quantifiers left.",
         ],
