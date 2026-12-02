@@ -51,10 +51,94 @@ a {
 
 .header-main {
   height: 50px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 20px 0 50px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.hm-left,
+.hm-right {
   display: flex;
   align-items: center;
-  padding: 0 20px;
-  border-bottom: 1px solid #e8e8e8;
+  gap: 6px;
+}
+
+.hm-right {
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.hm-left .hm-icon {
+  margin-left: 8px;
+}
+
+.hm-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #121212;
+  cursor: pointer;
+}
+
+.hm-icon:hover {
+  background: #f2f2f2;
+}
+
+.hm-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e53935;
+}
+
+.hm-nav {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-ui-stack);
+  font-size: 15.2px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #121212;
+  cursor: pointer;
+}
+
+.hm-nav button:hover {
+  color: var(--green);
+}
+
+.hm-signin {
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #273239;
+  color: #fff;
+  font-family: var(--font-ui-stack);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .header-logo {
@@ -86,9 +170,18 @@ a {
   align-items: center;
   height: 100%;
   margin: 0;
+  justify-content: center;
+  min-width: max-content;
   padding: 0 12px;
   list-style: none;
   white-space: nowrap;
+}
+
+.hs-chev {
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  color: var(--text);
 }
 
 .header-strip a {
@@ -625,7 +718,18 @@ a {
   }
 
   .header-main {
+    grid-template-columns: 1fr auto;
     padding-left: 56px;
+    padding-right: 12px;
+  }
+
+  .hm-nav,
+  .hm-theme {
+    display: none;
+  }
+
+  .header-strip ul {
+    justify-content: flex-start;
   }
 
   .menu-btn {
