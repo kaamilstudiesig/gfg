@@ -76,7 +76,7 @@ def player_move():
             break
 
 
-print("Welcome to Tic-tac-Toe by Etta Pranay(1BM24CS097)! You are 'X' and AI is 'O'")
+print("Welcome to Tic-tac-Toe! You are 'X' and AI is 'O'")
 print_board()
 
 while True:
