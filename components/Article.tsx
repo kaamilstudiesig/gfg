@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import CopyButton from "@/components/CopyButton";
 import Figure from "@/components/Figure";
-import { highlight, outputParts, readProgram } from "@/lib/code";
+import { highlight, outputParts, readProgram, type OutputPart } from "@/lib/code";
+import PyWidgetForm from "@/components/PyWidgetForm";
+import StepSlider from "@/components/StepSlider";
 import { allPrograms, type Block, type ProgramWithGroup } from "@/lib/programs";
 
 const UPDATED = "02 Dec, 2026";
@@ -178,14 +180,7 @@ export default async function Article({ p }: { p: ProgramWithGroup }) {
 
           <h3 id="output">Output</h3>
           <div className="output-block output-stream">
-            {output.map((part, i) =>
-              "src" in part ? (
-                // eslint-disable-next-line @next/next/no-img-element -- static export, plain figure from the program run
-                <img key={i} src={part.src} width={part.width} height={part.height} alt={`Figure ${i} drawn by the program`} loading="lazy" />
-              ) : (
-                <pre key={i}>{part.text}</pre>
-              ),
-            )}
+            <OutputParts parts={output} input={p.input} code={code} />
           </div>
 
           <p>
@@ -236,4 +231,47 @@ export default async function Article({ p }: { p: ProgramWithGroup }) {
       </aside>
     </div>
   );
+}
+
+function OutputParts({ parts, input, code }: { parts: OutputPart[]; input: string; code: string }) {
+  const w = parts.findIndex((part) => "widgets" in part);
+  if (w >= 0) {
+    // The program shows an input form (ipywidgets): everything printed after it belongs to its output area.
+    return (
+      <>
+        <OutputParts parts={parts.slice(0, w)} input={input} code={code} />
+        <PyWidgetForm source={code} fields={widgetFields(input)} button={code.match(/description="(Run[^"]*)"/)?.[1] ?? "Run"}>
+          <OutputParts parts={parts.slice(w + 1)} input={input} code={code} />
+        </PyWidgetForm>
+      </>
+    );
+  }
+  return (
+    <>
+      {parts.map((part, i) =>
+        "src" in part ? (
+          // eslint-disable-next-line @next/next/no-img-element -- static export, plain figure from the program run
+          <img key={i} src={part.src} width={part.width} height={part.height} alt={`Figure ${i + 1} drawn by the program`} loading="lazy" />
+        ) : "slider" in part ? (
+          <StepSlider key={i} {...part.slider} />
+        ) : "text" in part ? (
+          <pre key={i}>{part.text}</pre>
+        ) : null,
+      )}
+    </>
+  );
+}
+
+// Sample input written as "Facts:\n...\n\nRules:\n..." sections, one per text box (facts_box, rules_box, ...).
+function widgetFields(input: string) {
+  const fields: { name: string; label: string; value: string; multiline: boolean }[] = [];
+  for (const line of input.split("\n")) {
+    const head = line.match(/^(\w+):$/);
+    if (head) fields.push({ name: `${head[1].toLowerCase()}_box`, label: `${head[1]}:`, value: "", multiline: true });
+    else if (fields.length) fields[fields.length - 1].value += (fields[fields.length - 1].value ? "\n" : "") + line;
+  }
+  for (const f of fields) f.value = f.value.replace(/\n+$/, "");
+  const last = fields[fields.length - 1];
+  if (last && !last.value.includes("\n")) last.multiline = false;
+  return fields;
 }

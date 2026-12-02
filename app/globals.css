@@ -592,6 +592,153 @@ a {
   background: #fff;
 }
 
+/* ipywidgets look-alikes (Jupyter widget styling) */
+.ipy-slider-wrap img,
+.ipy-output img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: 10px;
+  background: #fff;
+}
+
+.ipy-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 80%;
+  max-width: 100%;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.8);
+}
+
+.ipy-slider input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #2196f3;
+  cursor: pointer;
+}
+
+.ipy-desc {
+  flex: 0 0 auto;
+  width: 80px;
+  text-align: right;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.8);
+}
+
+.ipy-readout {
+  min-width: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ipy-form {
+  display: grid;
+  gap: 6px;
+}
+
+.ipy-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ipy-field.multi {
+  align-items: flex-start;
+}
+
+.ipy-field.multi .ipy-desc {
+  padding-top: 5px;
+}
+
+.ipy-field textarea,
+.ipy-field input {
+  width: 650px;
+  max-width: calc(100% - 88px);
+  padding: 4px 8px;
+  border: 1px solid #9e9e9e;
+  border-radius: 0;
+  background: #fff;
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.87);
+  resize: vertical;
+}
+
+.ipy-field input {
+  width: 380px;
+}
+
+.ipy-field textarea:focus,
+.ipy-field input:focus {
+  outline: none;
+  border-color: #64b5f6;
+  box-shadow: 0 0 0 1px #64b5f6;
+}
+
+.ipy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  justify-self: start;
+  min-width: 148px;
+  height: 28px;
+  margin: 4px 0 0 88px;
+  padding: 0 12px;
+  border: 0;
+  background: #4caf50;
+  color: #fff;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+}
+
+.ipy-button:hover:not(:disabled) {
+  box-shadow: 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+}
+
+.ipy-button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.ipy-output {
+  margin-top: 10px;
+}
+
+.ipy-output pre + pre,
+.ipy-output pre + img {
+  margin-top: 14px;
+}
+
+.ipy-error {
+  color: #c62828;
+}
+
+@media (max-width: 600px) {
+  .ipy-slider {
+    width: 100%;
+  }
+
+  .ipy-desc {
+    width: 56px;
+  }
+
+  .ipy-field textarea,
+  .ipy-field input {
+    max-width: calc(100% - 64px);
+  }
+
+  .ipy-button {
+    margin-left: 64px;
+  }
+}
+
 .output-block .code-tools {
   top: 10px;
 }

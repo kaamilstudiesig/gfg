@@ -893,7 +893,7 @@ export const groups: Group[] = [
         title: "Forward Chaining in Rule Based Systems",
         nav: "Forward chaining",
         input: "Facts:\nA\nB\n\nRules:\nA & B -> L\nB & L -> M\nL & M -> P\nP -> Q\n\nGoal:\nQ",
-        inputNote: "This program uses text boxes in the notebook: fill Facts, Rules and Goal, then click Run Forward Chaining. It draws the proof graph below the boxes.",
+        inputNote: "This program uses text boxes in the notebook: fill Facts, Rules and Goal, then click Run Forward Chaining. It draws the proof graph below the boxes. The boxes in the Output below work the same way: edit them and click Run to run the program in your browser.",
         intro: [
           "**Forward chaining** is data driven. It starts from the known facts and fires every rule whose premises are all satisfied, adding the conclusion as a new fact, until the goal is derived or nothing new can be added.",
         ],
@@ -925,8 +925,8 @@ export const groups: Group[] = [
         title: "Backward Chaining in Rule Based Systems",
         nav: "Backward chaining",
         input:
-          "American(Robert); Enemy(A, America); Owns(A, T1); Missile(T1)\nMissile(x) -> Weapon(x); Missile(x) & Owns(A, x) -> Sells(Robert, x, A); Enemy(x, America) -> Hostile(x); American(p) & Weapon(q) & Sells(p, q, r) & Hostile(r) -> Criminal(p)\nCriminal(Robert)",
-        inputNote: "Press Enter on every line to use this same example.",
+          "Facts:\nAmerican(Robert)\nEnemy(A, America)\nOwns(A, T1)\nMissile(T1)\n\nRules:\nMissile(x) -> Weapon(x)\nMissile(x) & Owns(A, x) -> Sells(Robert, x, A)\nEnemy(x, America) -> Hostile(x)\nAmerican(p) & Weapon(q) & Sells(p, q, r) & Hostile(r) -> Criminal(p)\n\nGoal:\nCriminal(Robert)",
+        inputNote: "Same text boxes as forward chaining: one fact per line, one rule per line (`premise & premise -> conclusion`), and a goal. Words starting with a lowercase letter are variables. The boxes in the Output below work too: edit them and click Run.",
         intro: [
           "**Backward chaining** is goal driven. It starts from the query and works backwards: to prove a goal, find a rule that concludes it and prove each of that rule's premises in turn, down to known facts.",
           "The classic example: *it is a crime for an American to sell weapons to hostile nations. Country A, an enemy of America, has missiles, and all of them were sold to it by Robert, who is American.* Is Robert a criminal?",
@@ -937,20 +937,22 @@ export const groups: Group[] = [
           {
             h: "Approach",
             blocks: [
+              "The program is the forward chaining program turned around. Parsing, the input boxes and the graph style are the same. What changes is the search:",
               {
                 ol: [
-                  "If the goal unifies with a known fact, it is proved.",
-                  "Otherwise, take each rule in turn, rename its variables so they are fresh, and check whether its conclusion unifies with the goal.",
-                  "Prove the rule's premises left to right, carrying the substitution forward.",
-                  "If every premise is proved, the goal is proved. Otherwise try the next rule.",
+                  "Start from the goal. If it unifies with a known fact, it is proved.",
+                  "Otherwise, take each rule, rename its variables so they are fresh (`x` becomes `x_1`), and **unify** its conclusion with the goal. Unlike forward chaining's `match`, both sides may contain variables.",
+                  "Prove the rule's premises left to right, carrying the substitution forward. If a premise fails, backtrack and try the next fact or rule.",
+                  "A goal already on the current path is skipped, so recursive rules cannot loop forever.",
+                  "When the goal is proved, draw the proof tree: the goal on top, AND arcs joining the premises of each rule, and known facts (underlined) at the leaves.",
                 ],
               },
               "Criminal(Robert) needs American(Robert), Weapon(T1), Sells(Robert, T1, A) and Hostile(A). Each is either a fact or follows from one more rule.",
             ],
           },
         ],
-        time: "Exponential in the worst case (depth first over rules).",
-        space: "O(d), the depth of the proof.",
+        time: "Exponential in the worst case, since every rule can be tried for every subgoal (depth first with backtracking).",
+        space: "O(d), the depth of the proof, plus the proof tree that is drawn.",
         ref: "artificial-intelligence/forward-chaining-and-backward-chaining-inference-in-rule-based-systems",
       },
     ],
@@ -969,7 +971,7 @@ export const groups: Group[] = [
         title: "Minimax Algorithm: Alpha-Beta Pruning",
         nav: "Alpha-Beta pruning",
         input: "2\n3 3\n3 12 8 2 4 6 14 5 2\nMAX",
-        inputNote: "The first line picks the input format (2 = branching factor + leaves). In Colab a slider then steps through the search.",
+        inputNote: "The first line picks the input format (2 = branching factor + leaves). A slider then steps through the search: drag the Step slider in the Output below.",
         figure: { kind: "game", title: "Alpha-Beta Pruning", pruned: [4, 5] },
         approachTitle: "Minimax with Alpha-Beta Pruning",
         approach: [

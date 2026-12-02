@@ -11,9 +11,19 @@ export function sampleOutput(slug: string): string {
   return (outputs as Record<string, string>)[slug] ?? "";
 }
 
-export type OutputPart = { text: string } | { src: string; width: number; height: number };
+export type OutputPart =
+  | { text: string }
+  | { src: string; width: number; height: number }
+  | { slider: { label: string; min: number; max: number; value: number; prefix: string; width: number; height: number } }
+  | { widgets: true };
 
-// Splits a captured output into text runs and the figures it showed ([[figure:name.png]] lines).
+function pngSize(name: string) {
+  const png = fs.readFileSync(path.join(process.cwd(), "public", "outputs", name));
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
+
+// Splits a captured output into text runs, figures ([[figure:name.png]]), slider widgets
+// ([[slider:label|min|max|value|prefix]]) and rows of input widgets ([[widgets]]).
 export function outputParts(slug: string): OutputPart[] {
   const parts: OutputPart[] = [];
   let buf: string[] = [];
@@ -23,14 +33,21 @@ export function outputParts(slug: string): OutputPart[] {
     buf = [];
   };
   for (const line of sampleOutput(slug).split("\n")) {
-    const m = line.match(/^\[\[figure:(.+)\]\]$/);
-    if (!m) {
+    const fig = line.match(/^\[\[figure:(.+)\]\]$/);
+    const slider = line.match(/^\[\[slider:(.*)\|(-?\d+)\|(-?\d+)\|(-?\d+)\|(.+)\]\]$/);
+    if (fig) {
+      flush();
+      parts.push({ src: `/outputs/${fig[1]}`, ...pngSize(fig[1]) });
+    } else if (slider) {
+      flush();
+      const [, label, min, max, value, prefix] = slider;
+      parts.push({ slider: { label, min: +min, max: +max, value: +value, prefix: `/outputs/${prefix}`, ...pngSize(`${prefix}${value}.png`) } });
+    } else if (line === "[[widgets]]") {
+      flush();
+      parts.push({ widgets: true });
+    } else {
       buf.push(line);
-      continue;
     }
-    flush();
-    const png = fs.readFileSync(path.join(process.cwd(), "public", "outputs", m[1]));
-    parts.push({ src: `/outputs/${m[1]}`, width: png.readUInt32BE(16), height: png.readUInt32BE(20) });
   }
   flush();
   return parts;
