@@ -246,6 +246,46 @@ export const groups: Group[] = [
         space: "O(d) for the recursion.",
         ref: "dsa/minimax-algorithm-in-game-theory-set-4-alpha-beta-pruning",
       },
+      {
+        slug: "tic-tac-toe-goal",
+        file: "tic_tac_toe_goal.py",
+        title: "Goal Based Agent for Tic-Tac-Toe",
+        nav: "Tic-Tac-Toe (goal based)",
+        input: "XX-O-----",
+        inputNote: "Enter the board as 9 characters read left to right, top to bottom: `X`, `O`, and `-`, `_` or `.` for an empty cell. Press Enter on its own for an empty board. The answer is a cell index from 0 to 8.",
+        intro: [
+          "A **goal based agent** picks its action by asking which move brings it closer to its goal, here *win the game, or at least do not lose*. Instead of searching the whole game tree like Minimax, it checks a short list of goals in order of importance and plays the first move that meets one.",
+        ],
+        figure: {
+          kind: "ttt",
+          title: "Goal Based Agent",
+          board: ["X", "X", "", "O", "", "", "", "", ""],
+          best: 2,
+        },
+        approachTitle: "Choosing a Move by Goal Priority",
+        approach: [
+          {
+            h: "Approach",
+            blocks: [
+              "The board is a list of 9 cells. Since X always moves first, the player to move is X when the counts of X and O are equal, and O otherwise. `find_winning_move(mark)` scans the 8 lines for one holding two of `mark` and one empty cell.",
+              {
+                ol: [
+                  "**Win:** if the current player can complete a line, play there.",
+                  "**Block:** if the opponent could complete a line on their next move, play there to stop it.",
+                  "**Centre:** if the centre (index 4) is empty, take it.",
+                  "**Corner:** otherwise take the first empty corner (0, 2, 6, 8).",
+                  "**Any:** otherwise take any empty cell. If none is left, the board is full.",
+                ],
+              },
+              "In the sample board X has two marks and O has one, so it is O's turn. O cannot win in one move, but X threatens the top row, so the agent blocks at index 2.",
+              { note: "The rules are fast, O(1) per move, but unlike Minimax they do not look ahead, so a player who sets up two threats at once (a fork) can still beat this agent." },
+            ],
+          },
+        ],
+        time: "O(1), since only the 8 lines of a 3×3 board are checked.",
+        space: "O(1)",
+        ref: "artificial-intelligence/agents-artificial-intelligence",
+      },
     ],
   },
   {
