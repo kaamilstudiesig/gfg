@@ -57,13 +57,20 @@ MAX_PER_CLIENT_PER_MINUTE = env_int("MAX_PER_CLIENT_PER_MINUTE", 5)  # new AI ca
 CACHE_SIZE = env_int("CACHE_SIZE", 200, low=0)  # finished answers kept for identical repeat requests
 CACHE_SECONDS = env_int("CACHE_SECONDS", 900, low=0)
 
+# Spending (see laptop/README.md, "Keeping AI costs low")
+MAX_OUTPUT_TOKENS = env_int("MAX_OUTPUT_TOKENS", 6000, low=500)  # longest answer; the programs here need about 1,500
+MAX_PER_DAY = env_int("MAX_PER_DAY", 300)  # new AI calls per day, everyone together
+# A cheap model that is good at code. openrouter/auto can route to models that cost 50x more.
+OPENROUTER_DEFAULT = "anthropic/claude-haiku-5.5"
+
 SYSTEM_PROMPT = (
     "You write complete, runnable Python 3 programs for students learning bio-inspired algorithms. "
     "You are given the current program, its sample input and a change request. Return the whole updated program "
     "in one ```python code block. If the input format or values change, add a second block fenced as ```input "
     "holding the new sample input, one value per line with a # comment naming each value. "
     "Keep reading input from stdin the way the current program does. Use only the standard library unless the "
-    "request asks for something else. Comment the main steps and print clear results. Write nothing outside the blocks."
+    "request asks for something else. Keep comments short and on the main steps only, change only "
+    "what the request needs, and print clear results. Write nothing outside the blocks."
 )
 
 # Providers that speak the OpenAI chat-completions protocol: (label, base URL, key variable).
@@ -148,7 +155,8 @@ async def ask_claude(model: str, message: str) -> str:
     client = claude_client()
     kwargs = dict(
         model=model,
-        max_tokens=64000,
+        max_tokens=MAX_OUTPUT_TOKENS,
+        output_config={"effort": "low"},  # short, focused edits don't need deep thinking
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": message}],
     )
@@ -168,10 +176,15 @@ async def ask_claude(model: str, message: str) -> str:
 
 
 async def ask_openai_style(provider: str, model: str, message: str) -> str:
+    extra = {"reasoning": {"effort": "low"}} if provider == "openrouter" else None  # less hidden thinking to pay for
     response = await openai_client(provider).chat.completions.create(
         model=model,
+        max_tokens=MAX_OUTPUT_TOKENS,
         messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": message}],
+        extra_body=extra,
     )
+    if response.usage:
+        print(f"{provider} {model}: {response.usage.prompt_tokens} in, {response.usage.completion_tokens} out")
     if not response.choices:
         return ""
     choice = response.choices[0]
@@ -293,6 +306,7 @@ class Window:
 
 
 _calls = Window(60)  # AI calls started, per visitor and in total ("*")
+_daily = Window(24 * 3600)  # AI calls in the last 24 hours, for MAX_PER_DAY
 _bad_passphrase = Window(300)  # wrong passphrases per visitor
 LOCKOUT_AFTER = 8
 
@@ -331,8 +345,8 @@ async def default_model(provider: str) -> str:
     if provider == "claude":
         return CLAUDE_DEFAULT
     models = await list_models(provider)  # may raise: turned into a provider error
-    if provider == "openrouter" and "openrouter/auto" in models:
-        return "openrouter/auto"  # OpenRouter picks a suitable model itself
+    if provider == "openrouter":
+        return OPENROUTER_DEFAULT if OPENROUTER_DEFAULT in models else "openrouter/auto"
     if not models:
         raise HTTPException(503, f"{provider} lists no models. Set DEFAULT_MODEL_{provider.upper()} in the laptop's .env.")
     return models[0]
@@ -523,10 +537,13 @@ async def generate(req: GenerateRequest, request: Request, x_passphrase: str | N
             raise HTTPException(429, "You've sent a lot of requests. Wait a minute and try again.")
         if _calls.count("*") >= MAX_PER_MINUTE:
             raise HTTPException(429, "The laptop is getting too many requests. Wait a minute and try again.")
+        if _daily.count("*") >= MAX_PER_DAY:
+            raise HTTPException(429, "Today's limit of AI requests is used up. Try again tomorrow.")
         if len(_admitted) >= MAX_CONCURRENT + MAX_QUEUE:
             raise HTTPException(503, "The laptop is busy with other students. Try again in a minute.")
         _calls.add(who)
         _calls.add("*")
+        _daily.add("*")
         task = asyncio.create_task(run_job(key, provider, model, message))
         _admitted.add(task)
         task.add_done_callback(_admitted.discard)

@@ -137,6 +137,16 @@ One laptop can serve a whole class:
 Change these in `.env` (see `.env.example`). Open http://127.0.0.1:8787/health on the laptop to see how many calls are
 running and waiting.
 
+## Keeping AI costs low
+
+- OpenRouter uses `anthropic/claude-haiku-5.5` by default, a cheap model that writes good code. Don't use
+  `openrouter/auto`: it can pick models that cost 50 times more. To choose another model, set
+  `DEFAULT_MODEL_OPENROUTER` in `.env`.
+- Answers are capped at `MAX_OUTPUT_TOKENS`, and the AI is asked to think briefly and change only what was asked.
+- Everyone together can start `MAX_PER_DAY` AI calls a day (300 by default).
+- Repeat requests are answered from memory for free (see above).
+- The server window shows the tokens each request used.
+
 ## Start automatically when Windows starts (optional)
 
 1. Press **Win + R**, type `shell:startup`, press Enter.
