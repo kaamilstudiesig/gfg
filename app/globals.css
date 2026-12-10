@@ -9,8 +9,6 @@
   --leftbar: #f5f5f7;
   --line: #ececec;
   --toc-bg: #f1f8f5;
-  --output-bg: #e0e0e0;
-  --code-border: #e7e7e7;
   --font-ui-stack: var(--font-ui), "Source Sans 3", sans-serif;
   --font-body-stack: var(--font-body), "Nunito", sans-serif;
   --font-code: Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
@@ -316,6 +314,7 @@ a {
 .article-meta {
   display: flex;
   align-items: center;
+  gap: 24px;
   height: 30px;
   margin: 3px 0 19px;
   font-family: var(--font-ui-stack);
@@ -425,16 +424,6 @@ a {
   font-weight: 700;
 }
 
-.small-note {
-  font-size: 16px;
-  color: var(--muted);
-}
-
-.further {
-  margin-top: 18px !important;
-  font-size: 17px;
-}
-
 /* figure */
 
 .gfg-figure {
@@ -476,322 +465,60 @@ a {
   text-decoration: underline;
 }
 
-/* code block with language tabs */
+/* formulas */
 
-.code-block {
-  margin: 20px 0 24px;
+.math {
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+  font-style: italic;
+  white-space: pre-wrap;
 }
 
-.code-tabs {
-  display: flex;
-  gap: 4px;
-  position: relative;
-  z-index: 1;
+.math sub,
+.math sup {
+  font-size: 0.72em;
+  line-height: 0;
 }
 
-.code-tab {
-  padding: 10px 10px 11px;
-  font-family: var(--font-body-stack);
-  font-size: 18px;
-  line-height: 28.8px;
-  color: var(--tab-green);
-  background: #fff;
-  border: 1px solid #ddd;
-  border-bottom: 0;
-  border-radius: 3px 3px 0 0;
-  margin-bottom: -1px;
-}
-
-.code-panel {
-  position: relative;
-  border: 1px solid #ddd;
-  background: #fff;
-}
-
-.code-tools {
-  position: absolute;
-  top: 9px;
-  right: 10px;
-  z-index: 2;
-  display: flex;
-  gap: 6px;
-}
-
-.code-html pre {
-  margin: 0;
-  padding: 12px 0;
-  overflow-x: auto;
-  max-height: 640px;
-  overflow-y: auto;
-  background: #fff !important;
-  font-family: var(--font-code);
-  font-size: 16px;
-  line-height: 19.2px;
-}
-
-.code-html code {
-  display: block;
-  min-width: max-content;
-}
-
-.code-html .line {
-  display: inline-block;
-  min-width: 100%;
-  padding: 2px 46px 2px 15px;
-}
-
-.code-html .line:first-child {
-  background: #e8f2ff;
-}
-
-/* output blocks */
-
-.output-block {
-  position: relative;
-}
-
-.output-block pre {
-  margin: 0 0 10px;
-  padding: 20px;
-  background: var(--output-bg);
-  border-radius: 10px;
-  overflow-x: auto;
-  font-family: var(--font-code);
-  font-size: 16px;
-  line-height: 19.2px;
-  color: rgba(0, 0, 0, 0.9);
-  white-space: pre;
-}
-
-/* program output: one grey box holding the printed text and any figures, in run order */
-.output-stream {
-  margin: 0 0 10px;
-  padding: 20px;
-  background: var(--output-bg);
-  border-radius: 10px;
-}
-
-.output-stream pre {
-  margin: 0;
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
-
-.output-stream pre + pre,
-.output-stream pre + img,
-.output-stream img + pre,
-.output-stream img + img {
-  margin-top: 14px;
-}
-
-.output-stream img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  background: #fff;
-}
-
-/* ipywidgets look-alikes (Jupyter widget styling) */
-.ipy-slider-wrap img,
-.ipy-output img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-top: 10px;
-  background: #fff;
-}
-
-.ipy-slider {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 80%;
-  max-width: 100%;
-  font-family: var(--font-ui), sans-serif;
-  font-size: 13px;
-  color: rgba(0, 0, 0, 0.8);
-}
-
-.ipy-slider input[type="range"] {
-  flex: 1;
-  min-width: 0;
-  accent-color: #2196f3;
-  cursor: pointer;
-}
-
-.ipy-desc {
-  flex: 0 0 auto;
-  width: 80px;
-  text-align: right;
-  font-family: var(--font-ui), sans-serif;
-  font-size: 13px;
-  color: rgba(0, 0, 0, 0.8);
-}
-
-.ipy-readout {
-  min-width: 32px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ipy-form {
-  display: grid;
-  gap: 6px;
-}
-
-.ipy-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ipy-field.multi {
-  align-items: flex-start;
-}
-
-.ipy-field.multi .ipy-desc {
-  padding-top: 5px;
-}
-
-.ipy-field textarea,
-.ipy-field input {
-  width: 650px;
-  max-width: calc(100% - 88px);
-  padding: 4px 8px;
-  border: 1px solid #9e9e9e;
-  border-radius: 0;
-  background: #fff;
-  font-family: var(--font-code);
-  font-size: 13px;
-  line-height: 1.4;
-  color: rgba(0, 0, 0, 0.87);
-  resize: vertical;
-}
-
-.ipy-field input {
-  width: 380px;
-}
-
-.ipy-field textarea:focus,
-.ipy-field input:focus {
-  outline: none;
-  border-color: #64b5f6;
-  box-shadow: 0 0 0 1px #64b5f6;
-}
-
-.ipy-button {
+.subsup {
   display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  font-size: 0.72em;
+  line-height: 1.15;
+  margin-left: 1px;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  justify-self: start;
-  min-width: 148px;
-  height: 28px;
-  margin: 4px 0 0 88px;
-  padding: 0 12px;
-  border: 0;
-  background: #4caf50;
-  color: #fff;
-  font-family: var(--font-ui), sans-serif;
-  font-size: 13px;
-  cursor: pointer;
-  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.35;
 }
 
-.ipy-button:hover:not(:disabled) {
-  box-shadow: 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+.frac > span:first-child {
+  padding: 0 4px 2px;
+  border-bottom: 1px solid currentColor;
 }
 
-.ipy-button:disabled {
-  opacity: 0.7;
-  cursor: progress;
+.frac > span:last-child {
+  padding: 2px 4px 0;
 }
 
-.ipy-output {
-  margin-top: 10px;
+.math-block {
+  margin: 6px 0 22px;
+  padding: 14px 24px;
+  background: #f9f9f9;
+  border-left: 4px solid var(--green);
+  border-radius: 0 10px 10px 0;
+  overflow-x: auto;
+  font-size: 20px;
 }
 
-.ipy-output pre + pre,
-.ipy-output pre + img {
-  margin-top: 14px;
-}
-
-.ipy-error {
-  color: #c62828;
-}
-
-@media (max-width: 600px) {
-  .ipy-slider {
-    width: 100%;
-  }
-
-  .ipy-desc {
-    width: 56px;
-  }
-
-  .ipy-field textarea,
-  .ipy-field input {
-    max-width: calc(100% - 64px);
-  }
-
-  .ipy-button {
-    margin-left: 64px;
-  }
-}
-
-.output-block .code-tools {
-  top: 10px;
-}
-
-/* copy button: icon only, like an editor toolbar */
-
-.copy-btn {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  background: #e6e6e6;
-  color: #3f4a50;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.copy-btn:hover {
-  color: var(--green);
-  border-color: var(--green);
-}
-
-.copy-btn[data-state="copied"] {
-  color: var(--green);
-  border-color: var(--green);
-}
-
-.copy-btn .copy-tip {
-  position: absolute;
-  right: calc(100% + 6px);
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #273239;
-  color: #fff;
-  font-family: var(--font-ui-stack);
-  font-size: 13px;
-  line-height: 20px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+.math-block p {
+  margin: 0 !important;
+  padding: 4px 0;
 }
 
 /* pager */
@@ -964,9 +691,9 @@ a {
     line-height: 27px;
   }
 
-  .code-html pre,
-  .output-block pre {
-    font-size: 14px;
+  .math-block {
+    padding: 12px 16px;
+    font-size: 17px;
   }
 
   .pager {

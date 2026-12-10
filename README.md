@@ -1,11 +1,12 @@
-# AlgoNotes
+# AlgoNotes: Bio Inspired Systems
 
-Search, logic and game playing algorithms explained, each with Python code (copy and run in Google Colab), a sample input and its real output.
+The seven lab algorithms of the Bio Inspired Systems course (23CS5BSBIS), explained with diagrams and formulas:
+Genetic Algorithm, Particle Swarm Optimization, Ant Colony Optimization, Cuckoo Search, Grey Wolf Optimizer,
+Parallel Cellular Algorithms and Gene Expression Algorithms.
 
-- `programs/*.py`: the programs.
-- `lib/programs.ts`: article text, sample input and diagram settings for every program.
-- `lib/outputs.json`: sample output, made by `python scripts/capture_output.py` (needs matplotlib and ipywidgets).
+- `lib/topics.ts`: the text of every article, in syllabus order.
 - `components/Figure.tsx`: the SVG diagrams.
+- `components/MathText.tsx`: the small formula renderer used in the articles.
 
 ## Run locally
 

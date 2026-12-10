@@ -1,25 +1,23 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import CopyButton from "@/components/CopyButton";
 import Figure from "@/components/Figure";
-import { highlight, outputParts, readProgram, type OutputPart } from "@/lib/code";
-import PyWidgetForm from "@/components/PyWidgetForm";
-import StepSlider from "@/components/StepSlider";
-import { allPrograms, type Block, type ProgramWithGroup } from "@/lib/programs";
+import MathText from "@/components/MathText";
+import { topics, type Block, type Topic } from "@/lib/topics";
 
-const UPDATED = "02 Dec, 2026";
+const UPDATED = "10 Dec, 2026";
 
-// **bold** and `code` inside article text
+// **bold**, `code`, *italic* and $inline math$ inside article text
 function Rich({ text }: { text: string }) {
   const parts: ReactNode[] = [];
-  const re = /\*\*(.+?)\*\*|`(.+?)`|\*(.+?)\*/g;
+  const re = /\*\*(.+?)\*\*|`(.+?)`|\$(.+?)\$|\*(.+?)\*/g;
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     if (m[1]) parts.push(<strong key={m.index}>{m[1]}</strong>);
     else if (m[2]) parts.push(<code key={m.index}>{m[2]}</code>);
-    else parts.push(<em key={m.index}>{m[3]}</em>);
+    else if (m[3]) parts.push(<MathText key={m.index} tex={m[3]} />);
+    else parts.push(<em key={m.index}>{m[4]}</em>);
     last = re.lastIndex;
   }
   if (last < text.length) parts.push(text.slice(last));
@@ -65,13 +63,25 @@ function Blocks({ blocks }: { blocks: Block[] }) {
               </p>
             </blockquote>
           );
+        if ("math" in b)
+          return (
+            <div key={i} className="math-block">
+              {b.math.map((line) => (
+                <p key={line}>
+                  <MathText tex={line} />
+                </p>
+              ))}
+            </div>
+          );
         return (
           <div key={i} className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  {b.table[0].map((h) => (
-                    <th key={h}>{h}</th>
+                  {b.table[0].map((h, k) => (
+                    <th key={k}>
+                      <Rich text={h} />
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -100,103 +110,44 @@ const anchor = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-export default async function Article({ p }: { p: ProgramWithGroup }) {
-  const code = readProgram(p.file);
-  const html = await highlight(code);
-  const output = outputParts(p.slug);
-  const intro = p.intro ?? p.group.intro;
-  const figure = p.figure ?? p.group.figure;
-  const toc = [p.approachTitle, ...p.approach.map((s) => s.h).filter((h) => h !== "Approach")];
-  const index = allPrograms.findIndex((x) => x.slug === p.slug);
-  const related = [
-    ...allPrograms.filter((x) => x.group.id === p.group.id && x.slug !== p.slug),
-    ...allPrograms.filter((x) => x.group.id !== p.group.id),
-  ].slice(0, 6);
-  const prev = allPrograms[index - 1];
-  const next = allPrograms[index + 1];
+export default function Article({ t }: { t: Topic }) {
+  const index = topics.findIndex((x) => x.slug === t.slug);
+  const prev = topics[index - 1];
+  const next = topics[index + 1];
+  const related = topics.filter((x) => x.slug !== t.slug);
 
   return (
     <div className="article-page">
       <article className="article">
         <div className="article-title">
-          <h1>{p.title}</h1>
+          <h1>{t.title}</h1>
         </div>
         <div className="article-meta">
           <span>Last Updated : {UPDATED}</span>
+          <span>Lab Experiment {t.lab}</span>
         </div>
 
         <div className="article-content">
-          <Blocks blocks={intro} />
-          {figure && <Figure spec={figure} />}
+          <Blocks blocks={t.intro} />
+          <Figure spec={t.figure} />
 
           <div className="toc">
             <p className="toc-title">Table of Content</p>
             <ul>
-              {toc.map((t) => (
-                <li key={t}>
-                  <a href={`#${anchor(t)}`}>{t}</a>
+              {t.sections.map((s) => (
+                <li key={s.h}>
+                  <a href={`#${anchor(s.h)}`}>{s.h}</a>
                 </li>
               ))}
-              <li>
-                <a href="#output">Output</a>
-              </li>
             </ul>
           </div>
 
-          <h2 id={anchor(p.approachTitle)}>{p.approachTitle}</h2>
-          {p.approach.map((s) => (
+          {t.sections.map((s) => (
             <section key={s.h}>
-              {s.h !== "Approach" && <h3 id={anchor(s.h)}>{s.h}</h3>}
+              <h2 id={anchor(s.h)}>{s.h}</h2>
               <Blocks blocks={s.blocks} />
             </section>
           ))}
-
-          <div className="code-block">
-            <div className="code-tabs" role="tablist">
-              <span className="code-tab" role="tab" aria-selected="true">
-                Python
-              </span>
-            </div>
-            <div className="code-panel">
-              <div className="code-tools">
-                <CopyButton text={code} label="Copy code" />
-              </div>
-              <div className="code-html" dangerouslySetInnerHTML={{ __html: html }} />
-            </div>
-          </div>
-
-          <h3 id="input">Input</h3>
-          <div className="output-block">
-            <div className="code-tools">
-              <CopyButton text={p.input} label="Copy input" />
-            </div>
-            <pre>{p.input}</pre>
-          </div>
-          {p.inputNote && (
-            <p className="small-note">
-              <Rich text={p.inputNote} />
-            </p>
-          )}
-
-          <h3 id="output">Output</h3>
-          <div className="output-block output-stream">
-            <OutputParts parts={output} input={p.input} code={code} />
-          </div>
-
-          <p>
-            <strong>Time Complexity:</strong> {p.time}
-            <br />
-            <strong>Auxiliary Space:</strong> {p.space}
-          </p>
-
-          {p.ref && (
-            <p className="further">
-              Further reading:{" "}
-              <a href={`https://www.geeksforgeeks.org/${p.ref}/`} target="_blank" rel="noreferrer">
-                GeeksforGeeks article
-              </a>
-            </p>
-          )}
         </div>
 
         <nav className="pager" aria-label="Previous and next article">
@@ -231,47 +182,4 @@ export default async function Article({ p }: { p: ProgramWithGroup }) {
       </aside>
     </div>
   );
-}
-
-function OutputParts({ parts, input, code }: { parts: OutputPart[]; input: string; code: string }) {
-  const w = parts.findIndex((part) => "widgets" in part);
-  if (w >= 0) {
-    // The program shows an input form (ipywidgets): everything printed after it belongs to its output area.
-    return (
-      <>
-        <OutputParts parts={parts.slice(0, w)} input={input} code={code} />
-        <PyWidgetForm source={code} fields={widgetFields(input)} button={code.match(/description="(Run[^"]*)"/)?.[1] ?? "Run"}>
-          <OutputParts parts={parts.slice(w + 1)} input={input} code={code} />
-        </PyWidgetForm>
-      </>
-    );
-  }
-  return (
-    <>
-      {parts.map((part, i) =>
-        "src" in part ? (
-          // eslint-disable-next-line @next/next/no-img-element -- static export, plain figure from the program run
-          <img key={i} src={part.src} width={part.width} height={part.height} alt={`Figure ${i + 1} drawn by the program`} loading="lazy" />
-        ) : "slider" in part ? (
-          <StepSlider key={i} {...part.slider} />
-        ) : "text" in part ? (
-          <pre key={i}>{part.text}</pre>
-        ) : null,
-      )}
-    </>
-  );
-}
-
-// Sample input written as "Facts:\n...\n\nRules:\n..." sections, one per text box (facts_box, rules_box, ...).
-function widgetFields(input: string) {
-  const fields: { name: string; label: string; value: string; multiline: boolean }[] = [];
-  for (const line of input.split("\n")) {
-    const head = line.match(/^(\w+):$/);
-    if (head) fields.push({ name: `${head[1].toLowerCase()}_box`, label: `${head[1]}:`, value: "", multiline: true });
-    else if (fields.length) fields[fields.length - 1].value += (fields[fields.length - 1].value ? "\n" : "") + line;
-  }
-  for (const f of fields) f.value = f.value.replace(/\n+$/, "");
-  const last = fields[fields.length - 1];
-  if (last && !last.value.includes("\n")) last.multiline = false;
-  return fields;
 }

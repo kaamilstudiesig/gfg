@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Nunito, Source_Sans_3 } from "next/font/google";
 import Sidebar from "@/components/Sidebar";
-import { groups } from "@/lib/programs";
+import { topics } from "@/lib/topics";
 import "./globals.css";
 
 const nunito = Nunito({ variable: "--font-body", subsets: ["latin"] });
@@ -10,10 +10,10 @@ const sourceSans = Source_Sans_3({ variable: "--font-ui", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "AlgoNotes", template: "%s - AlgoNotes" },
-  description: "Search, logic and game playing algorithms explained, with Python code you can copy and run.",
+  description: "Bio inspired algorithms explained: genetic algorithms, particle swarms, ant colonies, cuckoo search, grey wolves, cellular and gene expression algorithms.",
 };
 
-const nav = groups.map((g) => ({ id: g.id, title: g.title, items: g.programs.map((p) => ({ slug: p.slug, nav: p.nav })) }));
+const nav = [{ id: "bis", title: "Bio Inspired Systems", items: topics.map((t) => ({ slug: t.slug, nav: t.nav })) }];
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -70,9 +70,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   <path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </li>
-              {groups.map((g) => (
-                <li key={g.id}>
-                  <Link href={`/p/${g.programs[0].slug}/`}>{g.short}</Link>
+              {topics.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/p/${t.slug}/`}>{t.short}</Link>
                 </li>
               ))}
               <li className="hs-chev" aria-hidden="true">

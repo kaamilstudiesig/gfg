@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Article from "@/components/Article";
-import { allPrograms } from "@/lib/programs";
+import { topics } from "@/lib/topics";
 
-// No home page: the site opens on the first article.
-export const metadata: Metadata = { title: allPrograms[0].title };
+// No home page: the site opens on the first lab experiment.
+export const metadata: Metadata = { title: topics[0].title };
 
 export default function Home() {
-  return <Article p={allPrograms[0]} />;
+  return <Article t={topics[0]} />;
 }
