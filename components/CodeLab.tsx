@@ -120,10 +120,6 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
       setError("You're offline. Connect to the internet and try again.");
       return;
     }
-    if (!passphrase) {
-      setAskPass(true);
-      return;
-    }
 
     const controller = new AbortController();
     abort.current = controller;
@@ -135,7 +131,11 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
     try {
       const res = await fetch(`${LAPTOP_URL}/generate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Passphrase": `utf8:${encodeURIComponent(passphrase)}` },
+        // Sent only if one is saved: the laptop asks for it (401) when it needs one.
+        headers: {
+          "Content-Type": "application/json",
+          ...(passphrase ? { "X-Passphrase": `utf8:${encodeURIComponent(passphrase)}` } : {}),
+        },
         body: JSON.stringify({ message: req, topic, context, code, input: cleanInput }),
         signal: controller.signal,
       });

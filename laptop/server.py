@@ -318,6 +318,8 @@ async def check(passphrase: str | None, who: str) -> None:
     given = passphrase or ""
     if given.startswith("utf8:"):
         given = unquote(given[5:])
+    if not given:  # first try from a new visitor: ask for it, don't count it as a guess
+        raise HTTPException(401, "This laptop needs a passphrase.")
     right = bool(given) and hmac.compare_digest(given.encode(), PASSPHRASE.encode())
     # A locked-out address can't keep guessing, but the right passphrase still works,
     # so one person's typos can't lock out a whole class on the same school network.
