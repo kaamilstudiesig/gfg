@@ -215,7 +215,7 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
 
       {result && canRestore && (
         <p className="lab-note" role="status">
-          Rewritten by {result.provider} (<code>{result.model}</code>) in {result.seconds} s.{" "}
+          Application based code.{" "}
           <button type="button" className="lab-link" onClick={restore}>
             Restore original code
           </button>

@@ -56,6 +56,7 @@ MAX_PER_MINUTE = env_int("MAX_PER_MINUTE", 30)  # new AI calls per minute, every
 MAX_PER_CLIENT_PER_MINUTE = env_int("MAX_PER_CLIENT_PER_MINUTE", 5)  # new AI calls per minute, per visitor
 CACHE_SIZE = env_int("CACHE_SIZE", 200, low=0)  # finished answers kept for identical repeat requests
 CACHE_SECONDS = env_int("CACHE_SECONDS", 900, low=0)
+REQUIRE_PASSPHRASE = os.environ.get("REQUIRE_PASSPHRASE", "1").strip() != "0"  # 0 = no passphrase (testing only)
 
 # Spending (see laptop/README.md, "Keeping AI costs low")
 MAX_OUTPUT_TOKENS = env_int("MAX_OUTPUT_TOKENS", 6000, low=500)  # longest answer; the programs here need about 1,500
@@ -312,6 +313,8 @@ LOCKOUT_AFTER = 8
 
 
 async def check(passphrase: str | None, who: str) -> None:
+    if not REQUIRE_PASSPHRASE:
+        return  # turned off in .env: anyone with the address can use the laptop
     given = passphrase or ""
     if given.startswith("utf8:"):
         given = unquote(given[5:])
@@ -465,6 +468,7 @@ async def run_job(key: str, provider: str, model: str | None, message: str) -> d
         "queued_seconds": round(start - queued_at, 1),
         "cached": False,
     }
+    print(f"done: {result['provider']} {chosen} in {result['seconds']} s (waited {result['queued_seconds']} s)")
     if warning is None and "# (cut off:" not in program:
         cache_put(key, result)  # only clean answers are reused
     return result
@@ -567,5 +571,7 @@ if __name__ == "__main__":
     if PASSPHRASE == "change-me-to-a-long-random-phrase":
         raise SystemExit("PASSPHRASE is still the example from .env.example. Change it in laptop/.env first.")
     print(f"Providers: {', '.join(configured_providers()) or 'none'}")
+    if not REQUIRE_PASSPHRASE:
+        print("WARNING: REQUIRE_PASSPHRASE=0, so anyone with the address can use your API credit.")
     print(f"Up to {MAX_CONCURRENT} AI calls at once, {MAX_QUEUE} waiting.")
     uvicorn.run(app, host="127.0.0.1", port=PORT, timeout_keep_alive=30, proxy_headers=False)
