@@ -25,9 +25,12 @@ def main():
     iterations = int(vals[1])
     w, c1, c2 = float(vals[2]), float(vals[3]), float(vals[4])
 
-    # random positions, zero velocity; each particle remembers its own best
+    if n < 1 or iterations < 1:
+        sys.exit("Use at least 1 particle and 1 iteration.")
+
+    # random positions and velocities; each particle remembers its own best
     x = [random.uniform(LOW, HIGH) for _ in range(n)]
-    v = [0.0] * n
+    v = [random.uniform(-1.0, 1.0) for _ in range(n)]
     pbest = x[:]
     gbest = min(x, key=f)
 

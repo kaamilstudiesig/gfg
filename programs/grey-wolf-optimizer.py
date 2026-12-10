@@ -23,7 +23,11 @@ def main():
     vals = read_inputs()
     n, dim, max_iter = int(vals[0]), int(vals[1]), int(vals[2])
 
+    if n < 3 or dim < 1 or max_iter < 1:
+        sys.exit("Use at least 3 wolves (alpha, beta, delta), 1 dimension and 1 iteration.")
+
     wolves = [[random.uniform(LOW, HIGH) for _ in range(dim)] for _ in range(n)]
+    best = min(wolves, key=f)[:]
 
     for t in range(max_iter):
         wolves.sort(key=f)
@@ -40,10 +44,10 @@ def main():
                     x_new += leader[d] - A * D
                 w[d] = min(max(x_new / 3, LOW), HIGH)  # average of X1, X2, X3
 
+        best = min([best] + wolves, key=f)[:]  # never lose the best position found
         if t == 0 or (t + 1) % 10 == 0:
-            print(f"Iteration {t + 1:2d}: alpha f(x) = {f(min(wolves, key=f)):.3e}")
+            print(f"Iteration {t + 1:2d}: alpha f(x) = {f(best):.3e}")
 
-    best = min(wolves, key=f)
     print()
     print("Alpha wolf x* =", [round(v, 6) for v in best])
     print(f"f(x*) = {f(best):.3e}")

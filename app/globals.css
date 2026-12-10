@@ -633,6 +633,8 @@ a {
 .lab-input {
   resize: vertical;
   min-height: 96px;
+  max-height: min(45vh, 22rem);
+  overflow: auto;
   field-sizing: content;
   outline: 1px solid transparent;
   transition: outline-color 0.15s;

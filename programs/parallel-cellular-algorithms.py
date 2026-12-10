@@ -23,14 +23,17 @@ def f(p):
 def neighbours(grid, r, c):
     """Moore neighbourhood: the 8 surrounding cells, wrapping at the edges."""
     rows, cols = len(grid), len(grid[0])
-    return [grid[(r + dr) % rows][(c + dc) % cols]
-            for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)]
+    spots = {((r + dr) % rows, (c + dc) % cols) for dr in (-1, 0, 1) for dc in (-1, 0, 1)}
+    spots.discard((r, c))  # on a thin grid, wrapping can lead back to the cell itself
+    return [grid[nr][nc] for nr, nc in sorted(spots)]
 
 
 def main():
     vals = read_inputs()
     rows, cols, iterations = int(vals[0]), int(vals[1]), int(vals[2])
     alpha, noise = float(vals[3]), float(vals[4])
+    if rows < 1 or cols < 1 or iterations < 1:
+        sys.exit("Use at least a 1 x 1 grid and 1 iteration.")
 
     grid = [[(random.uniform(LOW, HIGH), random.uniform(LOW, HIGH)) for _ in range(cols)] for _ in range(rows)]
     best = min((cell for row in grid for cell in row), key=f)
@@ -40,7 +43,7 @@ def main():
         for r in range(rows):
             for c in range(cols):
                 cell = grid[r][c]
-                leader = min(neighbours(grid, r, c), key=f)
+                leader = min(neighbours(grid, r, c), key=f, default=cell)
                 # move part of the way toward the best neighbour, plus a small random change
                 cand = tuple(x + alpha * (b - x) + random.gauss(0, noise) for x, b in zip(cell, leader))
                 if f(cand) < f(cell):  # keep it only if it is better

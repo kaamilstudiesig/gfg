@@ -66,13 +66,15 @@ def mutate(chrom, head, rate):
 
 
 def tournament(pop, data, k=3):
-    return min(random.sample(pop, k), key=lambda c: rmse(c, data))
+    return min(random.sample(pop, min(k, len(pop))), key=lambda c: rmse(c, data))
 
 
 def main():
     vals = read_inputs()
     pop_size, head, generations = int(vals[0]), int(vals[1]), int(vals[2])
     crossover_rate, mutation_rate = float(vals[3]), float(vals[4])
+    if pop_size < 2 or head < 1 or generations < 1:
+        sys.exit("Use a population of at least 2, a head length of at least 1 and 1 generation.")
     tail = head + 1  # t = h(n - 1) + 1 with n = 2 arguments per function
 
     data = [(a, b, (a - b) * b + a) for a in range(1, 5) for b in range(1, 5)]

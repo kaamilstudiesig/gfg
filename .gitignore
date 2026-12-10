@@ -5,6 +5,7 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 .env*
+!laptop/.env.example
 
 # laptop server secrets
 laptop/.env

@@ -24,7 +24,9 @@ def build_tour(n, tau, dist, alpha, beta):
         i = tour[-1]
         cities = list(unvisited)
         # P(i -> j) is proportional to tau^alpha * (1/d)^beta
-        weights = [tau[i][j] ** alpha * (1 / dist[i][j]) ** beta for j in cities]
+        logs = [alpha * math.log(max(tau[i][j], sys.float_info.min)) - beta * math.log(dist[i][j]) for j in cities]
+        peak = max(logs)
+        weights = [math.exp(w - peak) for w in logs]
         j = random.choices(cities, weights)[0]
         tour.append(j)
         unvisited.remove(j)
@@ -37,6 +39,8 @@ def main():
     alpha, beta, rho = float(vals[2]), float(vals[3]), float(vals[4])
     cities = [tuple(map(float, line.split())) for line in vals[5:]]
     n = len(cities)
+    if ants < 1 or iterations < 1 or n < 2:
+        sys.exit("Use at least 1 ant, 1 iteration and 2 cities.")
 
     dist = [[math.dist(a, b) or 1e-9 for b in cities] for a in cities]
     tau = [[1.0] * n for _ in range(n)]  # initial pheromone tau0 = 1

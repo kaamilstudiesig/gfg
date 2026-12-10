@@ -67,7 +67,8 @@ Close PowerShell and open it again so it finds `uv`.
 5. Save.
 
 **Claude without a key:** install the Anthropic CLI, run `ant auth login` once and sign in in the browser, then set
-`CLAUDE_USE_ANT_LOGIN=1` in `.env`.
+`CLAUDE_USE_ANT_LOGIN=1` in `.env`. On Windows the server must run in the same place you signed in: if `ant` runs in
+WSL, start the server there with `uv run server.py` instead of `start-server.bat`. Otherwise use `ANTHROPIC_API_KEY`.
 
 ## 5. Start the server
 
@@ -121,6 +122,21 @@ set `DEFAULT_PROVIDER` (and optionally `DEFAULT_MODEL_...`) in `.env`.
 
 ---
 
+## Many students at once
+
+One laptop can serve a whole class:
+
+- Up to 4 AI calls run at the same time. Up to 20 more wait their turn, and the page shows **Generating…** while they
+  wait. Waiting doesn't slow the laptop down: the server just waits on the AI provider.
+- When several students send exactly the same request (same page, same code, same `//` line) at the same time, the
+  laptop makes one AI call and sends the answer to all of them. The same request in the next 15 minutes is answered
+  from memory, for free.
+- If a student closes the page, their AI call is cancelled, unless someone else is waiting for the same answer.
+- Each visitor can start 5 new AI calls a minute, and everyone together 30, so one person can't use up your credit.
+
+Change these in `.env` (see `.env.example`). Open http://127.0.0.1:8787/health on the laptop to see how many calls are
+running and waiting.
+
 ## Start automatically when Windows starts (optional)
 
 1. Press **Win + R**, type `shell:startup`, press Enter.
@@ -133,6 +149,7 @@ set `DEFAULT_PROVIDER` (and optionally `DEFAULT_MODEL_...`) in `.env`.
 | --- | --- |
 | `'uv' is not recognized` | Close and reopen PowerShell after installing uv, or restart the laptop. |
 | `Set PASSPHRASE (at least 12 characters)` | Your `.env` is missing, still named `.env.txt`, or the passphrase is too short. |
+| `PASSPHRASE is still the example` | Change `PASSPHRASE` in `.env` to your own phrase. |
 | Website says **This site's laptop address isn't set yet** | Do step 7, then rebuild the site. |
 | Website says **Can't reach the laptop** | Check the server window is open, the laptop is awake, Tailscale is connected, and the address in `lib/laptop.ts` starts with `https://`. |
 | Website says **Wrong passphrase** | It must match `PASSPHRASE` in `.env` exactly, including capitals. |
@@ -140,7 +157,9 @@ set `DEFAULT_PROVIDER` (and optionally `DEFAULT_MODEL_...`) in `.env`.
 | **DEFAULT_PROVIDER is ... but that provider has no API key** | Add that provider's key, or change `DEFAULT_PROVIDER`. |
 | **has no model called ...** | Fix `DEFAULT_MODEL_...` in `.env`, or remove it to use the default. |
 | **answered in words** or **didn't send back a Python program** | The AI didn't reply with code. Reword the request and try again. |
-| **Too many requests** | The server allows 10 programs a minute. Change `MAX_PER_MINUTE` in `.env` if you need more. |
+| **You've sent a lot of requests** / **getting too many requests** | One visitor may start 5 AI calls a minute, everyone together 30. Change `MAX_PER_CLIENT_PER_MINUTE` / `MAX_PER_MINUTE` in `.env`. |
+| **The laptop is busy with other students** | 4 calls run at once and 20 can wait. Raise `MAX_CONCURRENT` / `MAX_QUEUE` if your API plan allows. |
+| **Too many wrong passphrases** | 8 wrong tries lock that visitor out for 5 minutes. |
 
 ## Safety notes
 

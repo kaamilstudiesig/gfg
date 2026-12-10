@@ -12,21 +12,18 @@ const PASS_KEY = "algonotes-laptop-passphrase";
 const MAX_REQUEST = 2000;
 const TIMEOUT_MS = 5 * 60 * 1000;
 
-// "//" starts a request when it begins a line or follows a space, so "a//b" is left alone.
-const PROMPT = /(^|\s)\/\/(.*)$/;
+// A request is a line that starts with "//" (spaces before it are fine). "//" later in a line,
+// like "8 // 2" or a URL, stays part of the input.
+const PROMPT = /^[ \t]*\/\/(?!\/)(.*)$/;
 
 export function splitInput(text: string) {
   const requests: string[] = [];
   const kept: string[] = [];
-  for (const line of text.split("\n")) {
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\r$/, "");
     const m = line.match(PROMPT);
-    if (!m) {
-      kept.push(line);
-      continue;
-    }
-    if (m[2].trim()) requests.push(m[2].trim());
-    const before = line.slice(0, m.index! + m[1].length).trimEnd();
-    if (before) kept.push(before);
+    if (m && m[1].trim()) requests.push(m[1].trim());
+    else if (!m) kept.push(line);
   }
   return { request: requests.join("\n"), input: kept.join("\n").replace(/\n+$/, "") + "\n" };
 }
@@ -79,10 +76,18 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
 
   const { request } = splitInput(input);
   const changed = code !== originalCode;
+  const canRestore = changed || (result !== null && input !== originalInput);
   const highlighted = useMemo(() => highlightPython(code), [code]);
-  const rows = Math.max(3, input.split("\n").length + (input.endsWith("\n") ? 0 : 1));
+  const rows = Math.min(14, Math.max(3, input.split("\n").length + (input.endsWith("\n") ? 0 : 1)));
 
-  useEffect(() => () => abort.current?.abort(), []); // leaving the page cancels a running request
+  useEffect(
+    () => () => {
+      const active = abort.current;
+      abort.current = null; // leaving the page cancels a running request
+      active?.abort();
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!busy) return;
@@ -96,7 +101,7 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
   }, [askPass, busy, error]);
 
   async function rewrite(passphrase = readPass()) {
-    if (busy) return;
+    if (busy || abort.current) return; // one request at a time, even on a double click
     setError("");
     const { request: req, input: cleanInput } = splitInput(input);
     if (!req) {
@@ -122,29 +127,34 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
 
     const controller = new AbortController();
     abort.current = controller;
+    const submittedInput = input;
+    const current = () => abort.current === controller && !controller.signal.aborted;
     const timer = setTimeout(() => controller.abort("timeout"), TIMEOUT_MS);
     setBusy(true);
     setElapsed(0);
     try {
       const res = await fetch(`${LAPTOP_URL}/generate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Passphrase": passphrase },
+        headers: { "Content-Type": "application/json", "X-Passphrase": `utf8:${encodeURIComponent(passphrase)}` },
         body: JSON.stringify({ message: req, topic, context, code, input: cleanInput }),
         signal: controller.signal,
       });
+      if (!current()) return;
       if (res.status === 401) {
         const hadSaved = !!readPass();
-        writePass(null);
+        if (readPass() === passphrase) writePass(null); // another tab may have saved a newer one
         setPass("");
         setAskPass(true);
         setError(hadSaved || passphrase ? "Wrong passphrase. Enter it again." : "");
         return;
       }
       if (!res.ok) {
-        setError(await errorText(res));
+        const text = await errorText(res);
+        if (current()) setError(text);
         return;
       }
       const body: unknown = await res.json().catch(() => null);
+      if (!current()) return;
       if (!isResult(body)) {
         setError("The laptop sent back something that isn't a program. Try again.");
         return;
@@ -152,10 +162,12 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
       writePass(passphrase);
       setAskPass(false);
       setCode(body.program);
-      setInput(body.input ?? cleanInput);
+      setInput((now) => (now === submittedInput ? (body.input ?? cleanInput) : now));
       setResult(body);
     } catch (err) {
-      if (controller.signal.aborted && controller.signal.reason === "reset") {
+      if (abort.current !== controller) {
+        // restored or left the page: nothing to report
+      } else if (controller.signal.aborted && controller.signal.reason === "reset") {
         // the student restored the original code: nothing to report
       } else if (controller.signal.aborted) {
         setError(controller.signal.reason === "timeout" ? "No answer after 5 minutes, so it was stopped. Try a smaller change." : "Stopped. The code wasn't changed.");
@@ -165,13 +177,18 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
       void err;
     } finally {
       clearTimeout(timer);
-      if (abort.current === controller) abort.current = null;
-      setBusy(false);
+      if (abort.current === controller) {
+        abort.current = null;
+        setBusy(false);
+      }
     }
   }
 
   function restore() {
-    abort.current?.abort("reset");
+    const active = abort.current;
+    abort.current = null;
+    active?.abort("reset");
+    setBusy(false);
     setCode(originalCode);
     setInput(originalInput);
     setResult(null);
@@ -181,10 +198,8 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
   return (
     <div className="code-lab">
       <div className="code-block">
-        <div className="code-tabs" role="tablist">
-          <span className="code-tab" role="tab" aria-selected="true">
-            Python
-          </span>
+        <div className="code-tabs">
+          <span className="code-tab">Python</span>
         </div>
         <div className="code-panel">
           <div className="code-tools">
@@ -198,7 +213,7 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
         </div>
       </div>
 
-      {changed && result && (
+      {result && canRestore && (
         <p className="lab-note" role="status">
           Rewritten by {result.provider} (<code>{result.model}</code>) in {result.seconds} s.{" "}
           <button type="button" className="lab-link" onClick={restore}>
@@ -206,7 +221,7 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
           </button>
         </p>
       )}
-      {result?.warning && changed && <p className="lab-warn">{result.warning}</p>}
+      {result?.warning && canRestore && <p className="lab-warn">{result.warning}</p>}
 
       <h3 id="input">Input</h3>
       <div className="output-block">
@@ -236,7 +251,7 @@ export default function CodeLab({ topic, context, code: originalCode, input: ori
           className="lab-pass"
           onSubmit={(e) => {
             e.preventDefault();
-            if (pass.trim()) void rewrite(pass.trim());
+            if (pass) void rewrite(pass);
           }}
         >
           <label>

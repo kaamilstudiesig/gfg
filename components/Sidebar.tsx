@@ -63,7 +63,12 @@ export default function Sidebar({ groups }: { groups: NavGroup[] }) {
                         const active = isActive(pathname, p.slug, gi + pi);
                         return (
                           <li key={p.slug}>
-                            <Link href={`/p/${p.slug}/`} className="lb-link" aria-current={active ? "page" : undefined}>
+                            <Link
+                              href={`/p/${p.slug}/`}
+                              className="lb-link"
+                              aria-current={active ? "page" : undefined}
+                              onClick={() => setDrawer(false)}
+                            >
                               {p.nav}
                             </Link>
                           </li>

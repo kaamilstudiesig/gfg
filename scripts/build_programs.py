@@ -18,4 +18,8 @@ for py in sorted((root / "programs").glob("*.py")):
         sys.exit(f"{slug} failed:\n{run.stderr}")
     out[slug] = {"code": py.read_text(), "input": sample, "output": run.stdout.rstrip() + "\n"}
     print(f"{slug}: {len(run.stdout.splitlines())} output lines")
-(root / "lib" / "programs.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
+# write a temporary file, then swap it in, so the site never sees a half-written file
+target = root / "lib" / "programs.json"
+temp = target.with_suffix(".json.tmp")
+temp.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+temp.replace(target)

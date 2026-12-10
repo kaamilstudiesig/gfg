@@ -32,11 +32,11 @@ def roulette(population):
     total = sum(fitness(c) for c in population)
     if total == 0:
         return random.choice(population)
-    pick = random.uniform(0, total)
+    pick = random.randrange(total)  # fitness values are whole numbers
     running = 0
     for c in population:
         running += fitness(c)
-        if running >= pick:
+        if pick < running:
             return c
     return population[-1]
 
@@ -58,6 +58,8 @@ def main():
     crossover_rate = float(vals[1])
     mutation_rate = float(vals[2])
     generations = int(vals[3])
+    if pop_size < 2 or generations < 1:
+        sys.exit("Use a population of at least 2 and at least 1 generation.")
 
     population = [random_chromosome() for _ in range(pop_size)]
     best = max(population, key=fitness)

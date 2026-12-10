@@ -13,8 +13,9 @@ async function copyText(text: string): Promise<boolean> {
   } catch {
     // fall through to the fallback
   }
+  const previous = document.activeElement;
+  const ta = document.createElement("textarea");
   try {
-    const ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
     ta.style.position = "fixed";
@@ -25,11 +26,12 @@ async function copyText(text: string): Promise<boolean> {
     ta.focus();
     ta.select();
     ta.setSelectionRange(0, text.length);
-    const ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-    return ok;
+    return document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    ta.remove(); // always clean up, and give focus back to where it was
+    if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
   }
 }
 
@@ -67,7 +69,7 @@ export default function CopyButton({ text, label = "Copy" }: { text: string; lab
           <path d="M10.75 3.25v-.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
         </svg>
       )}
-      {state !== "idle" && <span className="copy-tip">{state === "copied" ? "Copied!" : "Press Ctrl+C"}</span>}
+      {state !== "idle" && <span className="copy-tip">{state === "copied" ? "Copied!" : "Copy failed"}</span>}
       <span className="sr-only" aria-live="polite">
         {state === "copied" ? "Copied" : ""}
       </span>
