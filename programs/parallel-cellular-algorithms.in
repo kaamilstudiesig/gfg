@@ -1,0 +1,5 @@
+5      # grid rows
+5      # grid columns
+40     # iterations
+0.5    # step toward best neighbour alpha
+0.1    # random change size

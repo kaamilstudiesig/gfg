@@ -1,0 +1,5 @@
+15     # number of nests n
+2      # dimensions d
+100    # iterations
+0.25   # discovery probability pa
+1.0    # step size alpha

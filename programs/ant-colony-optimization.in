@@ -1,0 +1,11 @@
+10     # number of ants
+50     # iterations
+1      # pheromone importance alpha
+2      # heuristic importance beta
+0.5    # evaporation rate rho
+0 0    # city 0 (x y)
+1 5    # city 1
+2 3    # city 2
+5 2    # city 3
+6 6    # city 4
+8 3    # city 5

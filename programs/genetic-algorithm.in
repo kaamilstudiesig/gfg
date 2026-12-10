@@ -1,0 +1,4 @@
+8      # population size
+0.7    # crossover rate
+0.05   # mutation rate
+15     # generations

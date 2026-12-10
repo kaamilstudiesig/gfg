@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Figure from "@/components/Figure";
+import CodeLab from "@/components/CodeLab";
 import MathText from "@/components/MathText";
+import { aiContext } from "@/lib/aiContext";
+import programs from "@/lib/programs.json";
 import { topics, type Block, type Topic } from "@/lib/topics";
 
 const UPDATED = "10 Dec, 2026";
@@ -115,6 +118,7 @@ export default function Article({ t }: { t: Topic }) {
   const prev = topics[index - 1];
   const next = topics[index + 1];
   const related = topics.filter((x) => x.slug !== t.slug);
+  const program = (programs as Record<string, { code: string; input: string; output: string } | undefined>)[t.slug];
 
   return (
     <div className="article-page">
@@ -139,6 +143,11 @@ export default function Article({ t }: { t: Topic }) {
                   <a href={`#${anchor(s.h)}`}>{s.h}</a>
                 </li>
               ))}
+              {program && (
+                <li>
+                  <a href="#python-implementation">Python Implementation</a>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -148,6 +157,13 @@ export default function Article({ t }: { t: Topic }) {
               <Blocks blocks={s.blocks} />
             </section>
           ))}
+
+          {program && (
+            <section>
+              <h2 id="python-implementation">Python Implementation</h2>
+              <CodeLab topic={t.title} context={aiContext[t.slug] ?? ""} code={program.code} input={program.input} output={program.output} />
+            </section>
+          )}
         </div>
 
         <nav className="pager" aria-label="Previous and next article">

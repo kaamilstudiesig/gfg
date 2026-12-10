@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --output-bg: #e0e0e0;
   --text: #273239;
   --text-strong: #11181c;
   --muted: #6d6d6d;
@@ -519,6 +520,291 @@ a {
 .math-block p {
   margin: 0 !important;
   padding: 4px 0;
+}
+
+/* python implementation: code, editable input, output */
+
+.code-block {
+  margin: 20px 0 16px;
+}
+
+.code-tabs {
+  display: flex;
+  gap: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.code-tab {
+  padding: 10px 10px 11px;
+  font-family: var(--font-body-stack);
+  font-size: 18px;
+  line-height: 28.8px;
+  color: var(--tab-green);
+  background: #fff;
+  border: 1px solid #ddd;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  margin-bottom: -1px;
+}
+
+.code-panel {
+  position: relative;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+.code-tools {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.code-html pre {
+  margin: 0;
+  padding: 12px 0;
+  overflow: auto;
+  max-height: 640px;
+  background: #fff;
+  font-family: var(--font-code);
+  font-size: 16px;
+  line-height: 19.2px;
+  color: #000;
+}
+
+.code-html[aria-busy="true"] pre {
+  opacity: 0.55;
+}
+
+.code-html code {
+  display: block;
+  min-width: max-content;
+  font-family: inherit;
+  background: none;
+  padding: 0;
+}
+
+.code-html .line {
+  display: inline-block;
+  min-width: 100%;
+  padding: 2px 46px 2px 15px;
+}
+
+.code-html .line:first-child {
+  background: #e8f2ff;
+}
+
+.py-c { color: #aa5500; }
+.py-s { color: #aa1111; }
+.py-n { color: #116644; }
+.py-k { color: #770088; }
+.py-f { color: #0000ff; }
+.py-b { color: #3300aa; }
+.py-self { color: #0055aa; }
+
+.output-block {
+  position: relative;
+}
+
+.output-block .code-tools {
+  top: 10px;
+}
+
+.output-block pre,
+.lab-input {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 20px 52px 20px 20px;
+  background: var(--output-bg);
+  border: 0;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 16px;
+  line-height: 19.2px;
+  color: rgba(0, 0, 0, 0.9);
+  white-space: pre;
+}
+
+.lab-input {
+  resize: vertical;
+  min-height: 96px;
+  field-sizing: content;
+  outline: 1px solid transparent;
+  transition: outline-color 0.15s;
+}
+
+.lab-input:hover {
+  outline-color: #b9bfc3;
+}
+
+.lab-input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+.lab-hint,
+.lab-note {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.lab-hint code,
+.lab-note code {
+  font-size: 15px;
+}
+
+.lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 16px;
+}
+
+.lab-btn {
+  min-height: 44px;
+  padding: 0 22px;
+  font-family: var(--font-ui-stack);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.lab-btn:hover:not(:disabled) {
+  background: #267a3b;
+}
+
+.lab-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lab-btn-quiet {
+  color: var(--text);
+  background: #fff;
+  border-color: #c9cfd3;
+}
+
+.lab-btn-quiet:hover:not(:disabled) {
+  background: #f1f1f1;
+}
+
+.lab-btn:focus-visible,
+.lab-link:focus-visible,
+.lab-pass input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.lab-link {
+  padding: 0;
+  font: inherit;
+  color: var(--green);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lab-pass {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.lab-pass label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 240px;
+}
+
+.lab-pass span {
+  font-family: var(--font-ui-stack);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lab-pass input {
+  min-height: 44px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid #c9cfd3;
+  border-radius: 6px;
+}
+
+.lab-error,
+.lab-warn {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.lab-error {
+  color: #b3261e;
+  background: #fdecea;
+}
+
+.lab-warn {
+  color: #7a5200;
+  background: #fff6e0;
+}
+
+/* copy button: icon only, like an editor toolbar */
+
+.copy-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: #e6e6e6;
+  color: #3f4a50;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.copy-btn:hover,
+.copy-btn[data-state="copied"] {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.copy-btn .copy-tip {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #273239;
+  color: #fff;
+  font-family: var(--font-ui-stack);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* pager */

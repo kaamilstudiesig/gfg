@@ -1,0 +1,5 @@
+10     # number of particles
+30     # iterations
+0.5    # inertia weight w
+1.5    # cognitive coefficient c1
+1.5    # social coefficient c2

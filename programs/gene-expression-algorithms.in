@@ -1,0 +1,5 @@
+40     # population size
+4      # head length h
+60     # generations
+0.7    # crossover rate
+0.05   # mutation rate
